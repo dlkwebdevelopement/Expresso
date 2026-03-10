@@ -1,0 +1,625 @@
+{% extends "base.html" %}
+
+{% block title %}Espresso · Rewards{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Simple Paper Style Rewards Page - Fixed Card at Top */
+    .rewards-wrapper {
+        min-height: 100vh;
+        background: #d9c8b8;
+        padding: 20px 16px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow: hidden; /* Prevent scrolling */
+    }
+
+    /* Paper texture background */
+    .rewards-wrapper::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: 
+            repeating-linear-gradient(45deg, rgba(139, 111, 84, 0.03) 0px, rgba(139, 111, 84, 0.03) 2px, transparent 2px, transparent 8px);
+        pointer-events: none;
+    }
+
+    /* Simple Paper Card - Fixed at Top */
+    .paper-card {
+        background: #fcf8f3;
+        border-radius: 16px;
+        padding: 30px 20px 25px;
+        box-shadow: 
+            0 5px 0 0 #b48c5c,
+            0 12px 25px rgba(58, 36, 23, 0.25);
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+        position: relative;
+        top: 20px;
+        border: 1px solid #e9d9c8;
+        z-index: 10;
+    }
+
+    /* Subtle paper fold effect */
+    .paper-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 10px;
+        right: 10px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #d4b99c, transparent);
+    }
+
+    /* Simple Pin/Tack */
+    .paper-pin {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 30px;
+        background: #a38264;
+        border-radius: 50% 50% 40% 40%;
+        box-shadow: 0 3px 0 0 #5c3b2c;
+        z-index: 20;
+    }
+
+    .paper-pin::before {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 10px;
+        background: #f0e4d6;
+        border-radius: 50%;
+    }
+
+    /* Simple Header */
+    .paper-header {
+        text-align: center;
+        margin-bottom: 25px;
+        position: relative;
+        padding-bottom: 15px;
+        border-bottom: 2px dotted #d4b99c;
+    }
+
+    .store-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: #3a2417;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .paper-title {
+        font-size: 12px;
+        color: #8b6f54;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 500;
+    }
+
+    .paper-date {
+        font-size: 9px;
+        color: #b48c5c;
+        margin-top: 8px;
+        font-family: monospace;
+    }
+
+    /* Simple Counter */
+    .counter-paper {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #e9d9c8;
+        box-shadow: 0 2px 0 0 #d4b99c;
+    }
+
+    .counter-icon-paper {
+        background: #f0e4d6;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .counter-icon-paper .material-symbols-outlined {
+        font-size: 24px;
+        color: #5c3b2c;
+    }
+
+    .counter-number-paper {
+        font-size: 34px;
+        font-weight: 700;
+        color: #5c3b2c;
+        line-height: 1;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .counter-label-paper {
+        font-size: 10px;
+        color: #8b6f54;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: right;
+    }
+
+    /* Simple Divider */
+    .simple-divider {
+        height: 1px;
+        background: repeating-linear-gradient(90deg, #d4b99c, #d4b99c 4px, transparent 4px, transparent 8px);
+        margin: 20px 0;
+    }
+
+    /* Simple Progress */
+    .progress-paper {
+        background: white;
+        border-radius: 16px;
+        padding: 18px 15px;
+        margin-bottom: 20px;
+        border: 1px solid #e9d9c8;
+    }
+
+    .progress-header-paper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 12px;
+        color: #8b6f54;
+    }
+
+    .progress-label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .progress-label .material-symbols-outlined {
+        font-size: 16px;
+        color: #b48c5c;
+    }
+
+    .progress-percent-paper {
+        background: #f0e4d6;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #5c3b2c;
+    }
+
+    /* Simple Progress Bar */
+    .track-paper {
+        background: #f0e4d6;
+        height: 12px;
+        border-radius: 20px;
+        padding: 2px;
+        margin-bottom: 10px;
+    }
+
+    .fill-paper {
+        height: 100%;
+        border-radius: 20px;
+        background: #5c3b2c;
+        transition: width 0.5s ease;
+        position: relative;
+    }
+
+    .fill-paper::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 4px;
+        height: 100%;
+        background: #8b5e3c;
+        border-radius: 2px;
+    }
+
+    .stats-paper {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 600;
+        color: #3a2417;
+        font-family: monospace;
+        padding: 0 2px;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .stat-divider {
+        color: #d4b99c;
+    }
+
+    /* Simple Reward Ticket */
+    .reward-paper {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border: 1px solid #e9d9c8;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .reward-paper.available {
+        background: #5c3b2c;
+        border-color: #d4a373;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 0 0 #3a2417;
+    }
+
+    .reward-icon-paper {
+        width: 48px;
+        height: 48px;
+        background: #f0e4d6;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .reward-paper.available .reward-icon-paper {
+        background: #fcf0e6;
+    }
+
+    .reward-icon-paper .material-symbols-outlined {
+        font-size: 24px;
+        color: #5c3b2c;
+    }
+
+    .reward-text-paper h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #3a2417;
+        margin-bottom: 2px;
+    }
+
+    .reward-paper.available .reward-text-paper h4 {
+        color: white;
+    }
+
+    .reward-text-paper p {
+        font-size: 11px;
+        color: #8b6f54;
+    }
+
+    .reward-paper.available .reward-text-paper p {
+        color: #f0e4d6;
+    }
+
+    /* Simple Footer - Fixed at bottom */
+    .paper-footer {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 8px;
+        color: #d4b99c;
+        font-family: monospace;
+        letter-spacing: 1px;
+        position: fixed;
+        bottom: 20px;
+        left: 0;
+        right: 0;
+    }
+
+    /* Simple Toast */
+    .toast-container {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3000;
+        width: 90%;
+        max-width: 280px;
+    }
+
+    .toast {
+        background: #fcf8f3;
+        border: 1px solid #5c3b2c;
+        color: #3a2417;
+        padding: 12px 16px;
+        border-radius: 30px;
+        box-shadow: 0 3px 0 0 #5c3b2c;
+        font-weight: 500;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast.success {
+        background: #27ae60;
+        border-color: #1e8449;
+        color: white;
+        box-shadow: 0 3px 0 0 #1e8449;
+    }
+
+    .toast-icon {
+        font-size: 18px;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: currentColor;
+        font-size: 16px;
+        cursor: pointer;
+        opacity: 0.7;
+        padding: 0 4px;
+    }
+
+    /* Small screen adjustments */
+    @media (max-width: 340px) {
+        .paper-card {
+            padding: 25px 15px 20px;
+        }
+        
+        .counter-number-paper {
+            font-size: 28px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Simple Paper Style Rewards Page - Card at Top, No Scroll -->
+<div class="rewards-wrapper">
+    <div class="paper-card">
+        <!-- Simple Pin -->
+        <div class="paper-pin"></div>
+
+        <!-- Simple Header -->
+        <div class="paper-header">
+            <div class="store-name">ESPRESSO</div>
+            <div class="paper-title">REWARDS CARD</div>
+            <div class="paper-date" id="currentDate"></div>
+        </div>
+
+        <!-- Simple Counter -->
+        <div class="counter-paper">
+            <div class="counter-icon-paper">
+                <span class="material-symbols-outlined">coffee</span>
+            </div>
+            <div style="text-align: right;">
+                <div class="counter-number-paper" id="freeDrinks">0</div>
+                <div class="counter-label-paper">FREE DRINKS</div>
+            </div>
+        </div>
+
+        <!-- Simple Divider -->
+        <div class="simple-divider"></div>
+
+        <!-- Simple Progress -->
+        <div class="progress-paper">
+            <div class="progress-header-paper">
+                <span class="progress-label">
+                    <span class="material-symbols-outlined">local_activity</span>
+                    STAMP CARD
+                </span>
+                <span class="progress-percent-paper" id="progressPercent">0%</span>
+            </div>
+
+            <!-- Simple Progress Bar -->
+            <div class="track-paper">
+                <div class="fill-paper" id="progressBar" style="width: 0%;"></div>
+            </div>
+
+            <div class="stats-paper">
+                <span class="stat-item">
+                    <span id="purchaseCount">0</span>
+                </span>
+                <span class="stat-divider">✦</span>
+                <span class="stat-item">
+                    <span>6</span>
+                </span>
+                <span class="stat-divider">✦</span>
+                <span class="stat-item">
+                    <span id="remainingCount">6</span>
+                    <span style="font-size: 10px; color: #8b6f54;">left</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Simple Reward Ticket -->
+        <div class="reward-paper" id="rewardBadge">
+            <div class="reward-icon-paper">
+                <span class="material-symbols-outlined">celebration</span>
+            </div>
+            <div class="reward-text-paper">
+                <h4 id="rewardTitle">Free Drink</h4>
+                <p id="rewardMessage">Collect 6 stamps</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Footer - Fixed at bottom -->
+    <div class="paper-footer">
+        ✦  KEEP COLLECTING  ✦
+    </div>
+</div>
+
+<script>
+    // Set current date
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: '2-digit', 
+        day: '2-digit' 
+    }).replace(/\//g, '.');
+
+    // Toast notification system
+    function showToast(message, type = 'success', duration = 3000) {
+        const container = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.id = toastId;
+        
+        let icon = 'check_circle';
+        if (type === 'warning') icon = 'warning';
+        if (type === 'error') icon = 'error';
+        
+        toast.innerHTML = `
+            <span class="material-symbols-outlined toast-icon">${icon}</span>
+            <span class="toast-message">${message}</span>
+            <button class="toast-close" onclick="closeToast('${toastId}')">×</button>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        setTimeout(() => {
+            closeToast(toastId);
+        }, duration);
+    }
+
+    function closeToast(id) {
+        const toast = document.getElementById(id);
+        if (toast) {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 300);
+        }
+    }
+
+    // Reward system - Free Drinks Only
+    let purchaseCount = 0;
+    let freeDrinksAvailable = 0;
+
+    // Load data from localStorage
+    function loadRewardsData() {
+        const savedData = localStorage.getItem('rewardsData');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            purchaseCount = data.purchaseCount || 0;
+            freeDrinksAvailable = data.freeDrinksAvailable || 0;
+        } else {
+            // Initialize from order history
+            updateFromOrderHistory();
+        }
+        
+        updateDisplay();
+    }
+
+    // Update purchase count from order history
+    function updateFromOrderHistory() {
+        const orderHistory = JSON.parse(localStorage.getItem('orderHistory')) || [];
+        
+        // Count all orders
+        purchaseCount = orderHistory.length;
+        
+        // Calculate free drinks available (every 6 orders)
+        freeDrinksAvailable = Math.floor(purchaseCount / 6);
+        
+        saveRewardsData();
+    }
+
+    // Save rewards data to localStorage
+    function saveRewardsData() {
+        const data = {
+            purchaseCount: purchaseCount,
+            freeDrinksAvailable: freeDrinksAvailable
+        };
+        localStorage.setItem('rewardsData', JSON.stringify(data));
+    }
+
+    // Update display
+    function updateDisplay() {
+        // Update free drinks counter
+        document.getElementById('freeDrinks').textContent = freeDrinksAvailable;
+        
+        // Calculate progress for next free drink
+        const purchasesThisCycle = purchaseCount % 6;
+        const progress = (purchasesThisCycle / 6) * 100;
+        const remaining = 6 - purchasesThisCycle;
+        
+        // Update progress display
+        document.getElementById('purchaseCount').textContent = purchasesThisCycle;
+        document.getElementById('remainingCount').textContent = remaining;
+        document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+        
+        // Check if free drink is available
+        const hasFreeDrink = freeDrinksAvailable > 0;
+        
+        const rewardBadge = document.getElementById('rewardBadge');
+        
+        if (hasFreeDrink) {
+            rewardBadge.classList.add('available');
+            document.getElementById('rewardTitle').textContent = '✨ FREE COFFEE!';
+            document.getElementById('rewardMessage').textContent = 'Ready to redeem';
+        } else {
+            rewardBadge.classList.remove('available');
+            document.getElementById('rewardTitle').textContent = 'Free Cappuccino';
+            document.getElementById('rewardMessage').textContent = 
+                remaining === 0 ? 'Start ordering' : `${remaining} stamps needed`;
+        }
+    }
+
+    // Listen for new orders
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'orderHistory') {
+            updateFromOrderHistory();
+            updateDisplay();
+            showToast('Stamps updated!', 'success');
+        }
+    });
+
+    // Add click handler to badge
+    document.getElementById('rewardBadge').addEventListener('click', function() {
+        if (freeDrinksAvailable > 0) {
+            showToast(`🎉 ${freeDrinksAvailable} free drink(s) ready!`, 'success', 3000);
+        } else {
+            const remaining = 6 - (purchaseCount % 6);
+            showToast(`${remaining} more stamp${remaining > 1 ? 's' : ''} needed`, 'warning');
+        }
+    });
+
+    // Initialize on page load
+    window.addEventListener('load', function() {
+        loadRewardsData();
+    });
+</script>
+{% endblock %}
+
+{% block qr_card %}{% endblock %}
